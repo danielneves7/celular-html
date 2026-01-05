@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Celular CEF</title>
+
+<style>
+/* ================= CEF TRANSPARENTE ================= */
+html, body {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    background: transparent !important;
+    overflow: hidden;
+    user-select: none;
+}
+body {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    padding-right: 80px;
+}
+
+/* ================= CONTAINER ================= */
+.phone {
+    position: relative;
+    width: 321.8px;
+    height: 569.4px;
+    transform-origin: center center;
+}
+
+/* ================= MOLDURA ================= */
+.frame {
+    position: absolute;
+    width: 321.8px;
+    height: 569.4px;
+    left: 0.36px;
+    top: 0;
+    background: url("moldura.png") center no-repeat;
+    background-size: contain;
+    z-index: 1;
+    pointer-events: none;
+}
+
+/* ================= TELA ================= */
+.screen {
+    position: absolute;
+    width: 241.7px;
+    height: 510px;
+    left: 40px;
+    top: 29px;
+    border-radius: 22px;
+    overflow: hidden;
+    background: transparent;
+    z-index: 2;
+}
+
+/* ================= LOCK / HOME ================= */
+.lockscreen,
+.home {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    z-index: 2;
+}
+
+.lockscreen {
+    background-image: url("lockscreen.png");
+    transition: opacity .4s ease;
+}
+
+.home {
+    background-image: url("home.png");
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* ================= STATUS / FOOTER ================= */
+.status {
+    position: absolute;
+    width: 150.6px;
+    height: 23.5px;
+    left: 70px;
+    top: 12.5px;
+    background: url("status.png") center/contain no-repeat;
+    z-index: 999;
+    pointer-events: none;
+}
+
+.footer {
+    position: absolute;
+    width: 128px;
+    height: 7.8px;
+    left: 50%;
+    bottom: 12px;
+    transform: translateX(-50%);
+    background: url("footer.png") center/contain no-repeat;
+    z-index: 999;
+    display: none;
+}
+
+/* ================= BIOMETRIA ================= */
+.fingerprint {
+    position: absolute;
+    width: 62px;
+    height: 62px;
+    left: 50%;
+    bottom: 38px;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    border: 2px solid rgba(255,255,255,.85);
+    cursor: pointer;
+    animation: pulse 1.4s infinite;
+    z-index: 10;
+}
+.fingerprint::after {
+    content: "";
+    width: 36px;
+    height: 36px;
+    background: url("fingerprint.png") center/contain no-repeat;
+    position: absolute;
+    inset: 0;
+    margin: auto;
+}
+
+/* ================= APPS HOME ================= */
+.apps { position:absolute; inset:0; z-index:20; }
+.app { position:absolute; width:42.5px; height:42.5px; cursor:pointer; }
+.app img { width:100%; height:100%; object-fit:contain; }
+
+.app-nubank{left:40px;top:65px;}
+.app-whatsapp{left:100px;top:65px;}
+.app-calculadora{left:160px;top:65px;}
+.app-ajustes{left:40px;top:125px;}
+.app-fortune{left:100px;top:125px;}
+.app-telefone{left:160px;top:125px;}
+.app-camera{left:70px;top:185px;}
+.app-galeria{left:130px;top:185px;}
+
+/* ================= TELAS DE APPS ================= */
+.app-screen {
+    position:absolute;
+    inset:0;
+    z-index:50;
+    display:none;
+}
+
+/* ================= FUNDO AJUSTES ================= */
+.ajustes-bg {
+    position:absolute;
+    width:241.7px;
+    height:489px;
+    left:0;
+    top:12px;
+    transform:scale(1.15);
+    border-radius:40px;
+    background:url("background-ajustes.png") center/cover no-repeat;
+    z-index:1;
+}
+
+/* ================= UI ================= */
+.app-header {
+    position:absolute;
+    top:30px;
+    left:16px;
+    color:#007aff;
+    cursor:pointer;
+    z-index:3;
+}
+.app-content {
+    position:absolute;
+    top:70px;
+    left:16px;
+    right:16px;
+    bottom:20px;
+    z-index:3;
+}
+.app-title {
+    font-size:28px;
+    font-weight:bold;
+    margin-bottom:12px;
+}
+.app-item {
+    background:#fff;
+    border-radius:14px;
+    padding:14px;
+    margin-bottom:12px;
+    cursor:pointer;
+}
+
+/* ================= WALLPAPER ================= */
+.wallpaper-tabs {
+    display:flex;
+    background:#f1f1f1;
+    border-radius:12px;
+    padding:4px;
+    margin-bottom:16px;
+}
+.wallpaper-tab {
+    flex:1;
+    text-align:center;
+    padding:8px;
+    border-radius:10px;
+    cursor:pointer;
+}
+.wallpaper-tab.active {
+    background:#007aff;
+    color:#fff;
+}
+.wallpaper-grid {
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:14px;
+}
+.wallpaper-item {
+    aspect-ratio:9/16;
+    border-radius:18px;
+    overflow:hidden;
+    cursor:pointer;
+    position:relative;
+}
+.wallpaper-item img {
+    width:100%;
+    height:100%;
+    object-fit:cover;
+}
+.wallpaper-item.selected::after {
+    content:"✓";
+    position:absolute;
+    top:8px;
+    right:8px;
+    background:#007aff;
+    color:#fff;
+    width:22px;
+    height:22px;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
+
+/* ================= ESTADOS ================= */
+.unlocked .lockscreen { opacity:0; pointer-events:none; }
+.unlocked .home { opacity:1; pointer-events:auto; }
+.unlocked .footer { display:block; }
+
+@keyframes pulse {
+    0%{box-shadow:0 0 0 0 rgba(255,255,255,.4);}
+    70%{box-shadow:0 0 0 14px rgba(255,255,255,0);}
+    100%{box-shadow:0 0 0 0 rgba(255,255,255,0);}
+}
+</style>
+</head>
+<body>
+
+<div class="phone" id="phone">
+<div class="frame"></div>
+
+<div class="screen" id="screen">
+
+<!-- HOME -->
+<div class="home">
+<div class="apps">
+<div class="app app-nubank"><img src="nubank.png"></div>
+<div class="app app-whatsapp"><img src="whatsapp.png"></div>
+<div class="app app-calculadora"><img src="calculadora.png"></div>
+<div class="app app-ajustes" onclick="openApp('ajustes')"><img src="ajustes.png"></div>
+<div class="app app-fortune"><img src="fortune.png"></div>
+<div class="app app-telefone"><img src="telefone.png"></div>
+<div class="app app-camera"><img src="camera.png"></div>
+<div class="app app-galeria"><img src="galeria.png"></div>
+</div>
+</div>
+
+<!-- LOCKSCREEN -->
+<div class="lockscreen">
+<div class="fingerprint" onclick="unlock()"></div>
+</div>
+
+<!-- AJUSTES -->
+<div class="app-screen" id="app-ajustes">
+<div class="ajustes-bg"></div>
+<div class="app-header" onclick="closeApp()">‹ Voltar</div>
+<div class="app-content">
+<div class="app-title">Ajustes</div>
+<div class="app-item">Usuário</div>
+<div class="app-item" onclick="openScreen('tamanho-tela')">Tamanho da Tela <span>100%</span></div>
+<div class="app-item" onclick="openScreen('wallpaper-screen')">Wallpaper</div>
+<div class="app-item">Face ID e Código</div>
+</div>
+</div>
+
+<!-- TAMANHO -->
+<div class="app-screen" id="tamanho-tela">
+<div class="ajustes-bg"></div>
+<div class="app-header" onclick="openScreen('app-ajustes')">‹ Ajustes</div>
+<div class="app-content">
+<div class="app-title">Tamanho da Tela</div>
+<div class="app-item" onclick="setScale(0.5)">50%</div>
+<div class="app-item" onclick="setScale(0.75)">75%</div>
+<div class="app-item" onclick="setScale(1)">100%</div>
+<div class="app-item" onclick="setScale(1.2)">120%</div>
+</div>
+</div>
+
+<!-- WALLPAPER -->
+<div class="app-screen" id="wallpaper-screen">
+<div class="ajustes-bg"></div>
+<div class="app-header" onclick="openScreen('app-ajustes')">‹ Ajustes</div>
+<div class="app-content">
+<div class="app-title">Wallpaper</div>
+
+<div class="wallpaper-tabs">
+<div class="wallpaper-tab active" onclick="setWallpaperMode('lock')">Bloqueio</div>
+<div class="wallpaper-tab" onclick="setWallpaperMode('home')">Inicial</div>
+</div>
+
+<div class="wallpaper-grid">
+<div class="wallpaper-item selected" onclick="applyWallpaper('lockscreen.png',this)"><img src="lockscreen.png"></div>
+<div class="wallpaper-item" onclick="applyWallpaper('02.png',this)"><img src="02.png"></div>
+<div class="wallpaper-item" onclick="applyWallpaper('03.png',this)"><img src="03.png"></div>
+<div class="wallpaper-item" onclick="applyWallpaper('04.png',this)"><img src="04.png"></div>
+<div class="wallpaper-item" onclick="applyWallpaper('06.png',this)"><img src="06.png"></div>
+<div class="wallpaper-item" onclick="applyWallpaper('07.png',this)"><img src="07.png"></div>
+<div class="wallpaper-item" onclick="applyWallpaper('08.png',this)"><img src="08.png"></div>
+<div class="wallpaper-item" onclick="applyWallpaper('09.png',this)"><img src="09.png"></div>
+<div class="wallpaper-item" onclick="applyWallpaper('10.png',this)"><img src="10.png"></div>
+</div>
+
+</div>
+</div>
+
+<div class="status"></div>
+<div class="footer"></div>
+
+</div>
+</div>
+<script>
+function unlock(){
+document.getElementById("screen").classList.add("unlocked");
+}
+
+function openApp(app){
+document.querySelector(".home").style.display="none";
+document.querySelectorAll(".app-screen").forEach(e=>e.style.display="none");
+document.getElementById("app-"+app).style.display="block";
+}
+
+function closeApp(){
+document.querySelectorAll(".app-screen").forEach(e=>e.style.display="none");
+document.querySelector(".home").style.display="block";
+}
+
+function openScreen(id){
+document.querySelectorAll(".app-screen").forEach(e=>e.style.display="none");
+document.getElementById(id).style.display="block";
+}
+
+function setScale(scale){
+const phone=document.getElementById("phone");
+phone.style.transition="transform .3s ease";
+phone.style.transform=`scale(${scale})`;
+const span=document.querySelector("#app-ajustes span");
+if(span) span.innerText=Math.round(scale*100)+"%";
+}
+
+let wallpaperMode="lock";
+function setWallpaperMode(mode){
+wallpaperMode=mode;
+document.querySelectorAll(".wallpaper-tab").forEach(t=>t.classList.remove("active"));
+document.querySelectorAll(".wallpaper-tab")[mode==="lock"?0:1].classList.add("active");
+}
+
+function applyWallpaper(img,el){
+document.querySelectorAll(".wallpaper-item").forEach(i=>i.classList.remove("selected"));
+el.classList.add("selected");
+document.querySelector(wallpaperMode==="lock"?".lockscreen":".home")
+.style.backgroundImage=`url('${img}')`;
+}
+</script>
+
+</body>
+</html>
